@@ -64,6 +64,7 @@ main{max-width:1700px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right
 @media(min-width:701px){#menu{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 400px)}}
 .chip2{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:999px;padding:4px 13px;font:600 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .chip2.on{color:#fff;border-color:transparent}.srcbr{display:none}
+.outage{margin:6px 0 10px;padding:10px 14px;background:#FFF6E6;border:1px solid #F2A93B;border-radius:var(--radius);font-size:14px;line-height:1.45}
 
 body{position:relative}
 #menu{position:absolute;top:16px;right:20px;z-index:60;display:flex;gap:8px;flex-wrap:nowrap}
@@ -190,6 +191,7 @@ body.site-mode #back{display:flex}
   <div class="tabs" id="refresh"><button type="button" class="tab on" id="refreshBtn" title="Load the newest tiles">Refresh</button></div>
  </div>
  <div class="srcs" id="srcs"></div>
+ <div class="outage" id="outage" role="status" hidden></div>
  <div class="loading" id="loading" role="status" hidden>Loading&hellip;</div>
  <div class="grid" id="grid"></div>
  <div id="more" style="min-height:1px;text-align:center;padding:10px 0 30px"><button class="btn" id="moreBtn" style="display:none"></button></div>
@@ -365,7 +367,14 @@ async function sports(){const SP={nfl:'nfl',nhl:'nhl',mlb:'mlb',nba:'nba',ncaaf:
   for(const g of gs){const t=Date.parse(g.start_time);if(!isNaN(t))out.push({id:'sp'+SP[l]+g.id,src:'sports',board:disp.has(w.week),pick:(pk.has(g)||(foot&&wkTop(w).has(g)))?1:0,raw:g,sport:SP[l],rank:g.matchup_rank??null,title:`${g.away_abbr||g.away_team} @ ${g.home_abbr||g.home_team}`,ts:t})}}
  add(out)}}
 async function scores(){const d=await GET(RAW(SITE.sports)+'data/scores.json','json',{cache:'no-store'});for(const sp of['nfl','nhl','mlb','nba','cfb','ncaamb'])SC[sp]=(d&&d[sp])||{}}   // one download for all six sports; always fresh, never from the cache
+// Trending Topics sets api_down_since and api_resets when Apify turns a run down over its limit; both are gone after the next good run
+const DOWN={};
+function outage(){const el=document.getElementById('outage'),l=S.tab=='live'&&!S.hide.includes('trends')?Object.entries(DOWN).filter(([,v])=>!isNaN(Date.parse(v.since))):[];
+ el.hidden=!l.length;if(el.hidden)return;
+ const [y,m,d]=String(l.map(([,v])=>v.resets).find(Boolean)||'').split('-').map(Number);   // a calendar date, so no time zone shift
+ el.textContent=l.map(([k,v])=>`The ${TS[k].l} API has been down since ${new Date(v.since).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`).join(' ')+(d?` ${l.length>1?'Both reset':'It resets'} ${m}/${d}/${y}.`:'')+' Showing the last topics fetched.'}
 async function trends(){for(const[f,l]of TREND_FILES){const d=await J(RAW(SITE.trends)+f);if(!d)continue;
+ if(d.api_down_since)DOWN[l]={since:d.api_down_since,resets:d.api_resets};else delete DOWN[l];
  add((d.items||[]).map(o=>({id:'tr'+l+o.id,src:'trends',sk:l,raw:o,rank:+o.rank||null,title:o.topic,ts:tsTrend(o,l)})).filter(x=>!isNaN(x.ts)))}}
 async function diet(){const b=RAW(SITE.diet),[f,c]=await Promise.all([J(b+'meals.json'),J(b+'candidate_pool.json')]);DS.loadPools(c,f);render()}
 // ===== diet: the meals come from the latest saved week of the Single Man's Diet planner (same browser storage as the planner) =====
@@ -861,7 +870,7 @@ function tileNodes(list){
   if(h._h!==html){h._r.innerHTML=html;h._h=html}h.dataset.src=i.src;h.classList.remove('w2');out.push(h)}
  return out}
 // `now` is set once, when the page first draws, and never moves after that, so a draw never drops, adds or re-labels a tile just because time passed
-function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),0);
+function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),0);outage();
  ITEMS.forEach(i=>{if(i.src=='futures'){const o=i.fo[S.sort=='new'?1:0];i.rank=o;i.ts=now-o}});   // Futures: Latest = 24-hour volume order, Popular = volume order (see futures()), not date order
  const W=30*DAY0,lo=now-W,hi=now+Math.min(W,DAY/2),fav=S.tab=='fav';let all;
  if(fav)all=[...ITEMS,...extras(),...dietItems(lo,hi,true)].filter(i=>isFav(i)||(i.src=='diet'&&i.today)||(i.src=='sports'&&PS.hasAnyPick(i.sport,i.raw.id)));
