@@ -972,3 +972,8 @@ a:focus-visible,.tab-btn:focus-visible,.regen-btn:focus-visible,button#save-week
 .meal-row.skipped{ position:relative; }
 .meal-row.skipped :is(.meal-media,.meal-info,.meal-cal,.meal-price,.meal-serving,.meal-actions){ filter:grayscale(1); opacity:.4; }
 .meal-row.skipped::after{ content:"SKIPPED"; position:absolute; left:0; right:0; top:36%; padding:3px 0; background:rgba(217,48,37,.92); color:#fff; font-weight:800; font-size:14px; letter-spacing:.3em; text-align:center; pointer-events:none; z-index:2; }
+
+.meal-price .amt.dup-on{text-decoration:line-through}
+.meal-price .dup{display:inline-flex;align-items:center;gap:2px;margin-left:6px;vertical-align:middle;cursor:pointer}
+.meal-price .dup input[type="checkbox"]{width:.9em;height:.9em;min-width:0;margin:0;padding:0;flex:none}
+.meal-price .dup svg{width:1em;height:1em}
