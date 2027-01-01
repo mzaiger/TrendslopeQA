@@ -791,7 +791,8 @@ function fitMore(){const g=document.getElementById('grid');if(!g||g.offsetParent
  rows.forEach(([b,x])=>{b.hidden=x})}
 function fitSoon(){if(fitSoon.t)return;fitSoon.t=requestAnimationFrame(()=>{fitSoon.t=0;fitMore()})}
 function host(i){let h=HOSTS.get(i.id);if(h)return h;h=document.createElement('div');h.className='tile';h.dataset.iid=i.id;const r=h.attachShadow({mode:'open'});r.adoptedStyleSheets=[SHEETS[i.src],BASE];
- r.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('fav-input')){const it=CUR.get(t.dataset.id);if(it&&FAV[it.src]){FAV[it.src].set(it,t.checked);if(t.checked)gAward('f',it.id);gOther(true)}}});
+ r.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('dup-box')){dietEdit(wkOf(t),P=>DS.setDup(P.week,+t.dataset.day,t.dataset.slot,t.checked));return}
+  if(t.classList&&t.classList.contains('fav-input')){const it=CUR.get(t.dataset.id);if(it&&FAV[it.src]){FAV[it.src].set(it,t.checked);if(t.checked)gAward('f',it.id);gOther(true)}}});
  r.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const ic=t.closest('.day-card .src-ic');if(ic){const c=ic.closest('.src-ctl');dietEdit(wkOf(c),P=>DS.setPool(P.week,+c.dataset.day,c.dataset.slot,ic.dataset.src));return}
   const pb=t.closest('.day-card .pick-btn');if(pb){dietSelect(wkOf(pb),+pb.dataset.day,pb.dataset.slot);return}
@@ -800,8 +801,7 @@ function host(i){let h=HOSTS.get(i.id);if(h)return h;h=document.createElement('d
   const d=t.closest('.desc');if(d&&!t.closest('a')){const b=d.nextElementSibling,bt=b&&b.classList.contains('more')?b:null;if(!bt||!bt.hidden)togDesc(d,bt)}});   // clicking the text itself also opens/closes it (only when it is cut off)
  r.addEventListener('pointerdown',e=>{const sl=e.target.closest&&e.target.closest('.day-card .src-slider');if(!sl)return;e.preventDefault();tileDrag={sl,start:sl.dataset.src};try{sl.setPointerCapture(e.pointerId)}catch{}sl.dataset.src=srcPtr(sl,e)});
  r.addEventListener('pointermove',e=>{if(tileDrag)tileDrag.sl.dataset.src=srcPtr(tileDrag.sl,e)});
- document.addEventListener('change',e=>{const cb=e.target.closest('.day-card .dup-box');if(cb)dietEdit(wkOf(cb),P=>DS.setDup(P.week,+cb.dataset.day,cb.dataset.slot,cb.checked))});
-const endDrag=(e,cancel)=>{if(!tileDrag)return;const{sl,start}=tileDrag;tileDrag=null;const c=sl.closest('.src-ctl'),nx=cancel?start:srcPtr(sl,e);sl.dataset.src=nx;if(nx!==start)dietEdit(wkOf(c),P=>DS.setPool(P.week,+c.dataset.day,c.dataset.slot,nx))};
+ const endDrag=(e,cancel)=>{if(!tileDrag)return;const{sl,start}=tileDrag;tileDrag=null;const c=sl.closest('.src-ctl'),nx=cancel?start:srcPtr(sl,e);sl.dataset.src=nx;if(nx!==start)dietEdit(wkOf(c),P=>DS.setPool(P.week,+c.dataset.day,c.dataset.slot,nx))};
  r.addEventListener('pointerup',e=>endDrag(e,false));r.addEventListener('pointercancel',e=>endDrag(e,true));
  r.addEventListener('keydown',e=>{const sl=e.target.closest&&e.target.closest('.day-card .src-slider');if(!sl)return;const c=sl.closest('.src-ctl');let nx=null;
   const S=['no','frozen','fast'],n=S.indexOf(sl.dataset.src),k=e.key;
