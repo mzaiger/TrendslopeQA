@@ -628,6 +628,13 @@ function applySlot(day, slot, src, target){
   dayRetotal(day, target);
   return true;
 }
+const dupBoxHtml = (dayIndex, slot, on) => `<label class="dup" title="Duplicate serving: leave this price out of the total"><input type="checkbox" class="dup-box" data-day="${dayIndex}" data-slot="${slot}" aria-label="Duplicate serving"${on ? ' checked' : ''}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1"/><path d="M10.5 3V1.5h-9v9H3"/></svg></label>`;
+function tsSetDup(week, dayIndex, slot, on){
+  const day = week && week.days && week.days[dayIndex];
+  if(!day || !day.meals || !day.meals[slot]) return false;
+  day.dup = { ...day.dup, [slot]: on };
+  return true;
+}
 function tsRegen(week, dayIndex, slot){
   const day = week && week.days && week.days[dayIndex];
   if(!day || !day.meals || !day.meals[slot]) return false;
@@ -642,6 +649,7 @@ function tsRegen(week, dayIndex, slot){
   const pick = pickRegenChoice(choices, day, slot);
   day.meals[slot] = compactMeal(pick);
   day.pools[slot] = src;
+  if(day.dup) delete day.dup[slot];
   dayRetotal(day, week.target || 1500);
   return true;
 }
@@ -651,5 +659,5 @@ function tsSetPool(week, dayIndex, slot, src){
   return applySlot(day, slot, src, week.target || 1500);
 }
 
-window.DS={deliveryIconsHtml,retailerChipsHtml,mfpChipHtml,mfpIconHtml,sites:restaurantSites,getMealSource,getMealCalories,getMealServing,getMealPrice,getMealName,getMealRestaurant,getMealImage,getMealImageFallback,getMealUrl,escHtml,SM_SPRITE,sourceControlHtml,loadPools:tsLoadPools,regen:tsRegen,setPool:tsSetPool,REGEN_CALORIE_RANGE,SEL_LABEL};
+window.DS={dupBoxHtml,setDup:tsSetDup,deliveryIconsHtml,retailerChipsHtml,mfpChipHtml,mfpIconHtml,sites:restaurantSites,getMealSource,getMealCalories,getMealServing,getMealPrice,getMealName,getMealRestaurant,getMealImage,getMealImageFallback,getMealUrl,escHtml,SM_SPRITE,sourceControlHtml,loadPools:tsLoadPools,regen:tsRegen,setPool:tsSetPool,REGEN_CALORIE_RANGE,SEL_LABEL};
 })();
